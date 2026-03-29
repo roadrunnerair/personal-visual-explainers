@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DELL PowerEdge R260 構成図解</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Noto Sans JP', sans-serif; }
+
+    /* タブ */
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border-bottom: 3px solid transparent;
+      font-weight: 500;
+      color: #6b7280;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.875rem;
+      transition: all 0.15s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+    }
+    .tab-btn.active {
+      border-bottom-color: #2563eb;
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+    .tab-btn:hover:not(.active) {
+      color: #374151;
+      border-bottom-color: #d1d5db;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ⚠️ 赤カード */
+    .warning-card {
+      background: #fff1f2;
+      border: 2px solid #ef4444;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .warning-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      color: #dc2626;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .warning-body {
+      color: #374151;
+      font-size: 0.875rem;
+      margin-bottom: 0.25rem;
+      line-height: 1.6;
+    }
+    .warning-action {
+      color: #7f1d1d;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    /* 用語解説 */
+    .term-explain {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border-left: 4px solid #3b82f6;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      margin-top: 0.5rem;
+    }
+    .term-title {
+      font-weight: 700;
+      color: #1e40af;
+      margin-bottom: 0.4rem;
+      font-size: 0.875rem;
+    }
+    .term-list {
+      list-style: disc;
+      padding-left: 1.25rem;
+      margin: 0;
+      font-size: 0.875rem;
+      color: #1e40af;
+    }
+    .term-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    /* スペックカード */
+    .spec-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .spec-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .spec-value {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #111827;
+      margin-top: 0.25rem;
+      overflow-wrap: break-word;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    /* メモ入力欄 */
+    .spec-memo-wrapper {
+      margin-top: 0.75rem;
+      padding-top: 0.625rem;
+      border-top: 1px dashed #e5e7eb;
+    }
+    .spec-memo {
+      width: 100%;
+      font-size: 0.75rem;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.375rem;
+      padding: 0.375rem 0.5rem;
+      outline: none;
+      background: #f9fafb;
+      font-family: inherit;
+      transition: border-color 0.15s, background 0.15s;
+      box-sizing: border-box;
+    }
+    .spec-memo:focus {
+      border-color: #93c5fd;
+      background: #fff;
+      box-shadow: 0 0 0 2px rgba(59,130,246,0.08);
+    }
+    .spec-memo::placeholder {
+      color: #d1d5db;
+    }
+    .spec-memo:not(:placeholder-shown) {
+      background: #fffbeb;
+      border-color: #fcd34d;
+    }
+
+    /* セクションヘッダー */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 2px solid #f3f4f6;
+    }
+    .section-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.625rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+  <!-- ヘッダー -->
+  <header class="bg-gradient-to-r from-slate-800 to-slate-600 text-white py-6">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="flex items-center gap-3 mb-1">
+        <i data-lucide="server" class="w-7 h-7 text-blue-300"></i>
+        <h1 class="text-2xl md:text-3xl font-bold">DELL PowerEdge R260 構成図解</h1>
+      </div>
+      <p class="text-slate-300 ml-10 text-sm">3日後の自分が30秒で思い出すための構成メモ</p>
+      <p class="text-slate-400 text-sm ml-10 mt-1">使用用途：ファイルサーバー ／ RAID 1 ／ シングル電源 450W</p>
+    </div>
+  </header>
+
+  <!-- タブナビゲーション -->
+  <div class="bg-white border-b sticky top-0 z-10 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4">
+      <div class="flex overflow-x-auto">
+        <button class="tab-btn active" onclick="showTab('tab1', this)">
+          <i data-lucide="cpu" class="w-4 h-4 inline mr-1"></i>骨格と頭脳
+        </button>
+        <button class="tab-btn" onclick="showTab('tab2', this)">
+          <i data-lucide="hard-drive" class="w-4 h-4 inline mr-1"></i>作業机と本棚
+        </button>
+        <button class="tab-btn" onclick="showTab('tab3', this)">
+          <i data-lucide="zap" class="w-4 h-4 inline mr-1"></i>心臓・外装
+        </button>
+        <button class="tab-btn" onclick="showTab('tab4', this)">
+          <i data-lucide="settings" class="w-4 h-4 inline mr-1"></i>性格とルール
+        </button>
+        <button class="tab-btn" onclick="showTab('tab5', this)">
+          <i data-lucide="network" class="w-4 h-4 inline mr-1"></i>遠隔リモコン
+        </button>
+        <button class="tab-btn" onclick="showTab('tab6', this)">
+          <i data-lucide="shield-check" class="w-4 h-4 inline mr-1"></i>保険と配送ルート
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="max-w-5xl mx-auto px-4 py-6">
+
+    <!-- タブ1: 骨格と頭脳 -->
+    <div id="tab1" class="tab-content active">
+      <div class="section-header">
+        <div class="section-icon bg-indigo-100">
+          <i data-lucide="cpu" class="w-5 h-5 text-indigo-600"></i>
+        </div>
+        <div>
+          <div class="font-bold text-lg text-gray-800">骨格と頭脳</div>
+          <div class="text-sm text-gray-500">コア・ハードウェア</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+        <div class="spec-card">
+          <div class="spec-label">ベース</div>
+          <div class="spec-value">PowerEdge R260 サーバー</div>
+          <div class="term-explain">
+            <p class="term-title">PowerEdge R260 とは？</p>
+            <ul class="term-list">
+              <li>DELL製の1Uラックマウントサーバー。</li>
+              <li><strong>1U</strong> = ラックに占める高さ単位（約4.4cm）。</li>
+              <li>「R」はラックマウント型、「260」はモデル番号。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">Trusted Platform Module</div>
+          <div class="spec-value">TPM 2.0 V6</div>
+          <div class="term-explain">
+            <p class="term-title">TPM（セキュリティチップ）とは？</p>
+            <ul class="term-list">
+              <li>暗号化の鍵や証明書を安全に保管する専用チップ。</li>
+              <li>「金庫の鍵を入れるための、さらに小さな金庫」。</li>
+              <li>BitLockerなどのディスク暗号化に必須。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">プロセッサー</div>
+          <div class="spec-value">インテル Xeon 6 パフォーマンス 6315P 2.8G, 4C/4T, 12M キャッシュ, ターボ (55W) DDR5-4800</div>
+          <div class="term-explain">
+            <p class="term-title">Xeon（ジーオン）とは？</p>
+            <ul class="term-list">
+              <li>サーバー向けIntel CPU。一般向けCore iシリーズより長時間稼働・信頼性重視の設計。</li>
+              <li><strong>4C/4T</strong> = 4コア4スレッド（同時に4つの仕事を処理できる）。</li>
+              <li><strong>DDR5-4800</strong> = このCPUが対応するメモリーの規格。</li>
+              <li><strong>55W TDP</strong> = 熱設計消費電力（冷却設計の目安）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">プロセッサー サーマル構成</div>
+          <div class="spec-value">ヒートシンク</div>
+          <div class="term-explain">
+            <p class="term-title">ヒートシンクとは？</p>
+            <ul class="term-list">
+              <li>CPUに乗せる金属製の放熱フィン。熱をファンで逃がす空冷構造。</li>
+              <li>水冷ではなく空冷（標準構成）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">PCIeライザー</div>
+          <div class="spec-value">ライザー構成 1, Gen4 ライザー</div>
+          <div class="term-explain">
+            <p class="term-title">PCIeライザーとは？</p>
+            <ul class="term-list">
+              <li>拡張カード（NICやHBAなど）を差し込む「増設用ソケット基板」。</li>
+              <li><strong>Gen4</strong> = PCIe 第4世代。Gen3より約2倍の帯域幅。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">マザーボード</div>
+          <div class="spec-value">Broadcom 5720 デュアルポート 1Gb オンボード LOM 付, MLK</div>
+          <div class="term-explain">
+            <p class="term-title">オンボード LOM とは？</p>
+            <ul class="term-list">
+              <li>NICカードを別途増設しなくても1Gbのネットワークポートが2つ内蔵されていること。</li>
+              <li><strong>MLK（Mezzanine LOM Kit）</strong> = ネットワーク拡張スロットを持つ構成。</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- タブ2: 作業机と本棚 -->
+    <div id="tab2" class="tab-content">
+      <div class="section-header">
+        <div class="section-icon bg-amber-100">
+          <i data-lucide="hard-drive" class="w-5 h-5 text-amber-600"></i>
+        </div>
+        <div>
+          <div class="font-bold text-lg text-gray-800">作業机と本棚</div>
+          <div class="text-sm text-gray-500">メモリとストレージ</div>
+        </div>
+      </div>
+
+      <!-- ⚠️ 赤カード: SPECIAL_PROC -->
+      <div class="warning-card">
+        <div class="warning-header">
+          <i data-lucide="triangle-alert" class="w-5 h-5"></i>
+          RAID設定は「F2」のシステムセットアップ画面から行う（最新サーバーの仕様）
+        </div>
+        <p class="warning-body">PERC H755など、最新のPowerEdgeサーバーにおけるRAID構築は、起動時のシステムセットアップ画面（F2）に統合されています。過去のサーバーで使われていた「Ctrl+R」の専用画面は使用しません。</p>
+        <p class="warning-action">→ 起動時にDELLロゴが表示されたら「F2」を押す。表示されたメニューから「Device Settings（デバイス設定）」をクリックし、RAIDコントローラの設定画面へ進む。</p>
+      </div>
+
+      <!-- ⚠️ 赤カード: CRITICAL -->
+      <div class="warning-card">
+        <div class="warning-header">
+          <i data-lucide="triangle-alert" class="w-5 h-5"></i>
+          RAID構築は「OSインストールより先」に必ず完了させること
+        </div>
+        <p class="warning-body">新しい仮想ディスク（RAID）を作成する際、対象となる物理ディスクは完全に初期化（消去）されます。OSインストール後にRAID設定を変更すると、インストールしたOSごとデータが消え去り、数時間のやり直し作業が発生します。</p>
+        <p class="warning-action">→ 順番：電源ON → 「F2」のDevice SettingsでRAID 1構築 → OSインストール。この順を絶対厳守すること。</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+        <div class="spec-card">
+          <div class="spec-label">シャーシ構成</div>
+          <div class="spec-value">2.5インチ / 最大6ホットプラグドライブベイ / ケーブル PSU / SAS/SATA対応 / 1 CPU</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>2.5インチ</strong> = ディスクのサイズ規格（ノートPC向けサイズ）。</li>
+              <li><strong>ホットプラグ</strong> = 電源を切らずにディスクを抜き差しできる機能。</li>
+              <li>最大6本まで搭載可能なベイ（差し込み口）がある構成。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">メモリー構成最適化</div>
+          <div class="spec-value">パフォーマンス最適化</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>メモリーアクセスをスピード優先に設定するモード。</li>
+              <li>省電力モード（エネルギー効率最適化）との対比で、処理速度を最大化する設定。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">メモリー DIMタイプとスピード</div>
+          <div class="spec-value">5600MT/s UDIMMs</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>UDIMM</strong> = Unbuffered DIMM。バッファなしのメモリー規格（コスト重視）。</li>
+              <li><strong>5600MT/s</strong> = 1秒間に56億回のデータ転送速度。DDR5世代の規格。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">メモリー容量</div>
+          <div class="spec-value">16GB UDIMM, 5600MT/s ECC</div>
+          <div class="term-explain">
+            <p class="term-title">ECC（エラー訂正機能付き）とは？</p>
+            <ul class="term-list">
+              <li>メモリーの1ビット反転エラーを自動検出・修復する機能。</li>
+              <li>サーバーでは必須。一般PCには通常搭載されていない。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">RAID構成</div>
+          <div class="spec-value">C3, RAID 1（2台のHDD/SSD対応）</div>
+          <div class="term-explain">
+            <p class="term-title">RAID 1（ミラーリング）とは？</p>
+            <ul class="term-list">
+              <li>2台のSSDに同じデータを二重書きする「自動バックアップの仕組み」。</li>
+              <li>片方が故障してももう1台が生き残る。</li>
+              <li>容量は2台分あっても使えるのは1台分。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">RAID/内蔵ストレージコントローラー</div>
+          <div class="spec-value">PERC H755 アダプター LP</div>
+          <div class="term-explain">
+            <p class="term-title">PERC（パーク）とは？</p>
+            <ul class="term-list">
+              <li>DELL製RAIDコントローラーの名称。複数の物理ディスクをまとめて「1台の仮想ディスク」に見せる司令塔チップ。</li>
+              <li><strong>H755</strong> = ハードウェアRAID対応の上位モデル。設定は「F2」のシステムセットアップ → Device Settingsで行う。</li>
+              <li><strong>LP</strong> = Low Profile。ロープロファイルスロットに収まるサイズ。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">ハードドライブ</div>
+          <div class="spec-value">(2) 480GB SSD SATA Read Intensive 6Gbps 512e 2.5インチ ホットプラグ 1DWPD</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>Read Intensive</strong> = 読み込み頻度が高い用途向けSSD。書き込み耐久性よりも読み取り速度を重視。</li>
+              <li><strong>1DWPD</strong> = 1日に480GB（ドライブ容量1回分）の書き込みに耐える耐久性。</li>
+              <li><strong>512e</strong> = 物理4096バイトセクタを512バイト単位でエミュレートする形式。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">ブート最適化ストレージカード（BOSS）</div>
+          <div class="spec-value">BOSS なし</div>
+          <div class="term-explain">
+            <p class="term-title">BOSS とは？</p>
+            <ul class="term-list">
+              <li>Boot Optimized Storage Solution。OSを専用の小型M.2 SSDカードから起動させる機能。</li>
+              <li>未搭載のため、OSはRAIDのSSDに同居する。</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- タブ3: 心臓・外装 -->
+    <div id="tab3" class="tab-content">
+      <div class="section-header">
+        <div class="section-icon bg-orange-100">
+          <i data-lucide="zap" class="w-5 h-5 text-orange-600"></i>
+        </div>
+        <div>
+          <div class="font-bold text-lg text-gray-800">心臓・外装</div>
+          <div class="text-sm text-gray-500">電源・冷却・見た目</div>
+        </div>
+      </div>
+
+      <!-- ⚠️ 赤カード: SINGLE -->
+      <div class="warning-card">
+        <div class="warning-header">
+          <i data-lucide="triangle-alert" class="w-5 h-5"></i>
+          シングル電源構成（冗長なし）— PSU故障でサーバーが即停止
+        </div>
+        <p class="warning-body">電源ユニット（PSU）が1台のみです（1+0 非冗長）。PSU故障時の自動切り替えはありません。デュアル電源と異なり、壊れたらサーバーが即停止します。</p>
+        <p class="warning-action">→ 上司と協議済み。故障時は保守サービス（翌営業日対応）で対応する方針。<br>　 構築作業中は電源ケーブルの抜き差しに注意すること。</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+        <div class="spec-card">
+          <div class="spec-label">ファン</div>
+          <div class="spec-value">追加ファン なし（標準構成）</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>標準搭載のファンのみで冷却する構成。追加ファンオプションは未搭載。</li>
+              <li>高負荷・高温ラック環境ではエアフロー設計を確認すること。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">電源ユニット</div>
+          <div class="spec-value">シングル (1+0) 非冗長 / ケーブル型 / 450W (100–240Vac) / プラチナ</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>1+0 非冗長</strong> = PSU 1台のみ。冗長なし。</li>
+              <li><strong>プラチナ</strong> = 電源効率94%以上（80 PLUS Platinum認証）。</li>
+              <li><strong>100–240Vac対応</strong> = 日本（100V）でもそのまま使用可能。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">電源ケーブル</div>
+          <div class="spec-value">電源コード — C13, 2M, 125V, 15A（日本）</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>C13コネクタ</strong> = サーバーや家電でも広く使われる標準的な3ピン電源ケーブル。</li>
+              <li>長さ2m、日本仕様（125V/15A）。UPSやPDUへの接続に使用。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">ベゼル</div>
+          <div class="spec-value">PowerEdge 1U スタンダード ベゼル</div>
+          <div class="term-explain">
+            <p class="term-title">ベゼルとは？</p>
+            <ul class="term-list">
+              <li>サーバー前面に取り付けるカバーパネル。</li>
+              <li>不正アクセス防止（ロック機能付き）やほこり侵入防止の役割を持つ。</li>
+              <li>作業時は外して置く。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">ラックレール</div>
+          <div class="spec-value">1U/2U 2/4-Post Static レール</div>
+          <div class="term-explain">
+            <p class="term-title">スタティックレールとは？</p>
+            <ul class="term-list">
+              <li>サーバーをラックに固定する金具。</li>
+              <li>スライドレール（引き出し可能）と異なり、取り出す際はサーバーを持ち上げる必要がある。</li>
+              <li>2-Post（オープンラック）・4-Post（クローズドラック）の両方に対応。</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- タブ4: 性格とルール -->
+    <div id="tab4" class="tab-content">
+      <div class="section-header">
+        <div class="section-icon bg-purple-100">
+          <i data-lucide="settings" class="w-5 h-5 text-purple-600"></i>
+        </div>
+        <div>
+          <div class="font-bold text-lg text-gray-800">性格とルール</div>
+          <div class="text-sm text-gray-500">OSとシステム設定</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+        <div class="spec-card">
+          <div class="spec-label">BIOS とアドバンスドシステム構成設定</div>
+          <div class="spec-value">パフォーマンス BIOS設定</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>処理速度最優先のBIOS設定プリセット。</li>
+              <li>省電力モードと対比。CPU省電力機能（C-State）を無効化し、常にフルパワーで動作させる構成。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">アドバンスドシステム構成（ブートモード）</div>
+          <div class="spec-value">UEFI BIOS ブートモード / GPTパーティション付</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>UEFI</strong> = 現代的な起動方式。大容量ディスク（2TB超）に対応し、セキュアブートが使える。</li>
+              <li><strong>GPT</strong> = UEFIと対になるパーティション形式。MBRの後継規格。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">アドバンスドシステム構成（Energy Star）</div>
+          <div class="spec-value">Energy Star なし</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>省電力認証（Energy Star）は未取得。</li>
+              <li>パフォーマンスBIOS設定を選択しているため、省電力機能が無効化されている。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">オペレーティングシステム</div>
+          <div class="spec-value">Windows Server 2025 スタンダード 16コア, FI, メディアなし, CALなし, 多言語</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>スタンダード</strong> = 仮想マシン2台まで含むライセンス（Datacenterは無制限）。</li>
+              <li><strong>CALなし</strong> = クライアントアクセスライセンス別途購入が必要。</li>
+              <li><strong>FI</strong> = Factory Installed（工場インストール済み）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">OSメディアキット</div>
+          <div class="spec-value">Windows Server 2025 スタンダード 16コア, DFリカバリーイメージ, 多言語（ダウングレードなし）</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>DFリカバリーイメージ</strong> = OSの再インストール用データ（ダウンロード提供）。物理DVDメディアなし。</li>
+              <li><strong>ダウングレードなし</strong> = Windows Server 2022以前へのダウングレード権が含まれない契約。</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- タブ5: 遠隔リモコン -->
+    <div id="tab5" class="tab-content">
+      <div class="section-header">
+        <div class="section-icon bg-teal-100">
+          <i data-lucide="network" class="w-5 h-5 text-teal-600"></i>
+        </div>
+        <div>
+          <div class="font-bold text-lg text-gray-800">遠隔リモコン</div>
+          <div class="text-sm text-gray-500">管理・セキュリティ</div>
+        </div>
+      </div>
+
+      <!-- ⚠️ 赤カード: CRITICAL -->
+      <div class="warning-card">
+        <div class="warning-header">
+          <i data-lucide="triangle-alert" class="w-5 h-5"></i>
+          iDRAC 管理アカウント4つ — 全て初回ログイン時にパスワード変更必須
+        </div>
+        <p class="warning-body">iDRAC9 の管理者アカウント4つ分でパスワード強制変更が設定されています。初回ログイン時にパスワードを変更しないとアクセスできません。変更前にデフォルトパスワードと変更後パスワードの記録体制を整えてください。</p>
+        <p class="warning-action">→ 初回ログイン前に「パスワード管理ルール」と「記録先（LastPass等）」を確認してから作業開始。</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+        <div class="spec-card">
+          <div class="spec-label">組込みシステムマネージメント</div>
+          <div class="spec-value">iDRAC9, エンタープライズ 16G</div>
+          <div class="term-explain">
+            <p class="term-title">iDRAC（アイドラック）とは？</p>
+            <ul class="term-list">
+              <li>DELL専用のリモート管理ポート。OSが起動していない・クラッシュしていてもネット越しにサーバーを操作できる「非常口」。</li>
+              <li><strong>エンタープライズ</strong> = フル機能版。仮想コンソール・電源制御・ライフサイクル管理が使える。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">Dell コネクティビティ クライアント</div>
+          <div class="spec-value">有効</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>DELLのクラウド管理サービスへの接続機能が有効な状態。</li>
+              <li>ファームウェア更新通知やリモート診断に利用できる。</li>
+              <li>社内セキュリティポリシー上、外部接続を禁止している場合は無効化を検討。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">Dell セキュアオンボーディング</div>
+          <div class="spec-value">無効</div>
+          <div class="term-explain">
+            <p class="term-title">セキュアオンボーディングとは？</p>
+            <ul class="term-list">
+              <li>サーバーの初期設定を自動化するDELLのクラウドサービス。</li>
+              <li>今回は無効設定のため、iDRAC・BIOS・OSの初期設定はすべて手動で行う。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">パスワード</div>
+          <div class="spec-value">パスワードの強制変更 iDRAC9 × 4</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>iDRAC9の管理アカウント4つ全てで初回ログイン時の変更が強制される設定。</li>
+              <li>デフォルトパスワードのままでは以後ログイン不可。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">iDRAC グループマネージャー</div>
+          <div class="spec-value">無効</div>
+          <div class="term-explain">
+            <p class="term-title">グループマネージャーとは？</p>
+            <ul class="term-list">
+              <li>同一ネットワーク上の複数DELLサーバーを一括管理する機能。</li>
+              <li>今回は単体運用のため無効。複数台構成になった際に有効化を検討。</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- タブ6: 保険と配送ルート -->
+    <div id="tab6" class="tab-content">
+      <div class="section-header">
+        <div class="section-icon bg-green-100">
+          <i data-lucide="shield-check" class="w-5 h-5 text-green-600"></i>
+        </div>
+        <div>
+          <div class="font-bold text-lg text-gray-800">保険と配送ルート</div>
+          <div class="text-sm text-gray-500">保守・出荷</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+        <div class="spec-card">
+          <div class="spec-label">システムドキュメンテーション</div>
+          <div class="spec-value">ドキュメンテーション なし / OpenManage DVD なし</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>紙マニュアル・DVDなし。マニュアルはdell.com/support でオンライン参照。</li>
+              <li><strong>OpenManage</strong> = DELLのサーバー管理ソフトウェア。WebからDL可能。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">出荷</div>
+          <div class="spec-value">PowerEdge R260 出荷, HK/JP/KR/TW</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>香港・日本・韓国・台湾向けの出荷構成。</li>
+              <li>日本国内の電源規格・プラグ形状に対応したケーブルが同梱されている。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">出荷資料</div>
+          <div class="spec-value">PowerEdge R260 出荷資料</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>梱包に同梱される出荷書類一式（納品書・Quick Start Guide等）。</li>
+              <li>受領時に構成表の内容と一致しているか照合する。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">レギュレートリー</div>
+          <div class="spec-value">CCC Marking / No CE Marking</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>CCC（中国強制認証）あり</strong>、<strong>CE（EU適合宣言）なし</strong>の構成。</li>
+              <li>日本国内での使用に問題なし。EU域内への再輸出の場合は確認が必要。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">追加設定</div>
+          <div class="spec-value">付属品 — 日本オーダー用, 日本からの注文と100%一致すること</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li>日本向け特有の付属品が同梱されていることを示す注記。</li>
+              <li>受領時に付属品リストを確認し、注文内容との一致を検証すること。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">製品保証</div>
+          <div class="spec-value">ベーシック 翌営業日 12ヶ月</div>
+          <div class="term-explain">
+            <ul class="term-list">
+              <li><strong>ベーシック翌営業日</strong> = 故障時に翌営業日以内にパーツが届く標準保証。</li>
+              <li>保証期間は12ヶ月（1年間）。期間内は無償修理・パーツ交換対応。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">保守サービス（延長・アップグレード）</div>
+          <div class="spec-value">ProSupport + 翌営業日オンサイト保守, 60ヶ月</div>
+          <div class="term-explain">
+            <p class="term-title">ProSupportとは？</p>
+            <ul class="term-list">
+              <li>DELLの有償上位保守サービス。24時間365日の電話サポート付き。</li>
+              <li><strong>翌営業日オンサイト</strong> = 問題発生翌営業日にDELL技術者が現地に来て修理。</li>
+              <li>期間60ヶ月（5年間）の延長保守契約。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <div class="spec-label">ProDeploy デプロイメントサービス</div>
+          <div class="spec-value">ProDeploy PowerEdge R シリーズ 1u2u</div>
+          <div class="term-explain">
+            <p class="term-title">ProDeployとは？</p>
+            <ul class="term-list">
+              <li>DELL公認エンジニアが現地に来てサーバーの初期設定・ラックマウント・ケーブリングを代行するサービス。</li>
+              <li>今回の注文に含まれているため、初回構築の作業範囲を事前に確認すること。</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="mt-8 py-4 border-t text-center text-xs text-gray-400">
+    DELL PowerEdge R260 構成図解 — diagram-server-spec スキルで生成
+  </footer>
+
+  <script>
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function initMemos() {
+      document.querySelectorAll('.spec-card').forEach(card => {
+        const labelEl = card.querySelector('.spec-label');
+        if (!labelEl) return;
+        // 既にメモ欄が存在する場合はスキップ
+        if (card.querySelector('.spec-memo-wrapper')) return;
+        const key = 'memo-' + labelEl.textContent.trim();
+        // カードのラベル名をキーにする（例：「ベース」「プロセッサー」）
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'spec-memo-wrapper';
+
+        const input = document.createElement('input');
+        // 入力欄を動的に生成してカードに追加
+        input.type = 'text';
+        input.className = 'spec-memo';
+        input.placeholder = '上司コメント・メモを入力...';
+        input.value = localStorage.getItem(key) || '';
+        // 保存済みの値を復元
+        input.addEventListener('input', () => {
+          // 入力されたらlocalStorageに即保存
+          if (input.value) {
+            localStorage.setItem(key, input.value);
+          } else {
+            localStorage.removeItem(key);
+          }
+        });
+
+        wrapper.appendChild(input);
+        card.appendChild(wrapper);
+      });
+    }
+
+    lucide.createIcons();
+    // data-lucide="server"をSVG画像に変換
+    initMemos();
+    // 全カードにメモ欄を追加・保存値を復元
+  </script>
+</body>
+</html>
